@@ -2,86 +2,223 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   Unlayered overrides
+   NES.css ships without @layer, so unlayered rules beat Tailwind layers.
+   Keep everything that must win against NES.css here.
+   ========================================================================== */
+
+/* --pixel-shadow flips with the theme so boxShadow token needs no dark: variant */
+:root {
+  --pixel-shadow: theme("colors.pixel.border");
+}
+html.dark {
+  --pixel-shadow: theme("colors.black");
+}
+
+/* Retro pixel style forbids rounded corners everywhere */
+*,
+*::before,
+*::after {
+  border-radius: 0 !important;
+}
+
+body {
+  @apply flex min-h-[100svh] flex-col bg-pixel-bg font-pixel-body text-pixel-text;
+  font-size: 1.375rem; /* VT323 needs a larger size to stay legible */
+  line-height: 1.6;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+html.dark body {
+  @apply bg-pixel-bg-dark text-pixel-text-dark;
+}
+
+/* content sections share the same centered column as before */
+section,
+footer {
+  @apply mx-auto max-w-3xl px-4;
+}
+
+/* ---- NES.css component overrides (unlayered beats its unlayered styles) ---- */
+
+/* NES.css buttons are designed for Press Start 2P — enforce pixel heading font */
+.nes-btn {
+  @apply font-pixel-heading text-sm leading-normal;
+}
+
+/* replace NES.css fuzzy focus ring with a pixel dashed outline */
+.nes-btn:focus,
+.nes-btn:focus:active {
+  box-shadow: none;
+}
+.nes-btn:focus-visible {
+  outline: 2px dashed theme("colors.pixel.accent");
+  outline-offset: 2px;
+  box-shadow: 4px 4px 0 0 var(--pixel-shadow);
+}
+html.dark .nes-btn:focus-visible {
+  outline-color: theme("colors.pixel.accent-dark");
+}
+
+/* dark theme: recolour NES components to the pixel dark palette */
+html.dark .nes-btn {
+  color: theme("colors.pixel.bg-dark");
+  background-color: theme("colors.pixel.accent-dark");
+}
+html.dark .nes-btn::after {
+  box-shadow: inset -4px -4px theme("colors.black");
+}
+html.dark .nes-btn:hover {
+  color: theme("colors.pixel.bg-dark");
+  background-color: theme("colors.pixel.accent-hover-dark");
+}
+html.dark .nes-btn:hover::after {
+  box-shadow: inset -6px -6px theme("colors.black");
+}
+html.dark .nes-btn.is-primary {
+  background-color: theme("colors.pixel.accent-dark");
+}
+html.dark .nes-btn.is-primary:hover {
+  background-color: theme("colors.pixel.accent-hover-dark");
+}
+html.dark .nes-btn.is-disabled,
+html.dark .nes-btn.is-disabled:hover,
+html.dark .nes-btn.is-disabled:focus {
+  color: theme("colors.pixel.text-soft-dark");
+  background-color: theme("colors.pixel.surface-muted-dark");
+}
+html.dark .nes-container,
+html.dark .nes-table,
+html.dark .nes-badge {
+  color: theme("colors.pixel.text-dark");
+  border-color: theme("colors.pixel.border-dark");
+  background-color: theme("colors.pixel.surface-dark");
+}
+/* nes-input/nes-select use a pixel-dot border-image with compile-time fixed
+   colors; in dark mode fall back to a plain 4px pixel border from our tokens */
+html.dark .nes-input,
+html.dark .nes-select {
+  border-image-source: none;
+  border-color: theme("colors.pixel.border-dark");
+  color: theme("colors.pixel.text-dark");
+  background-color: theme("colors.pixel.surface-dark");
+}
+/* keep a visible pixel focus ring on the search input */
+.nes-input:focus-visible {
+  outline: 2px dashed theme("colors.pixel.accent");
+  outline-offset: 2px;
+}
+html.dark .nes-input:focus-visible {
+  outline-color: theme("colors.pixel.accent-dark");
+}
+
 @layer base {
-  :root,
-  html[data-theme="light"] {
-    --color-fill: 251, 254, 251;
-    --color-text-base: 40, 39, 40;
-    --color-accent: 0, 108, 172;
-    --color-card: 230, 230, 230;
-    --color-card-muted: 205, 205, 205;
-    --color-border: 236, 233, 233;
+  /* ---- links & focus ---- */
+  a {
+    @apply text-pixel-text underline decoration-dashed decoration-1 underline-offset-4
+      hover:text-pixel-accent
+      focus-visible:text-pixel-text;
   }
-  html[data-theme="dark"] {
-    --color-fill: 33, 39, 55;
-    --color-text-base: 234, 237, 243;
-    --color-accent: 255, 107, 1;
-    --color-card: 52, 63, 96;
-    --color-card-muted: 138, 51, 2;
-    --color-border: 171, 75, 8;
+  html.dark a {
+    @apply text-pixel-text-dark hover:text-pixel-accent-dark focus-visible:text-pixel-text-dark;
   }
+  :where(
+      a,
+      button,
+      input,
+      select,
+      textarea,
+      summary,
+      [tabindex]
+    ):focus-visible {
+    outline: 2px dashed theme("colors.pixel.accent");
+    outline-offset: 2px;
+  }
+  html.dark
+    :where(
+      a,
+      button,
+      input,
+      select,
+      textarea,
+      summary,
+      [tabindex]
+    ):focus-visible {
+    outline-color: theme("colors.pixel.accent-dark");
+  }
+  #skip-to-content:focus {
+    outline-offset: -2px;
+  }
+
+  ::selection {
+    @apply bg-pixel-accent text-pixel-bg;
+  }
+  html.dark ::selection {
+    @apply bg-pixel-accent-dark text-pixel-bg-dark;
+  }
+
+  /* ---- icons ---- */
+  svg {
+    @apply inline-block h-6 w-6 fill-pixel-text;
+  }
+  html.dark svg {
+    @apply fill-pixel-text-dark;
+  }
+  .pixel-icon {
+    @apply block h-6 w-6 fill-pixel-text;
+  }
+  html.dark .pixel-icon {
+    @apply fill-pixel-text-dark;
+  }
+
+  /* theme toggle button: show sun in dark mode, moon in light mode */
   #sun-svg,
-  html[data-theme="dark"] #moon-svg {
+  html.dark #moon-svg {
     display: none;
   }
   #moon-svg,
-  html[data-theme="dark"] #sun-svg {
+  html.dark #sun-svg {
     display: block;
   }
-  body {
-    @apply flex min-h-[100svh] flex-col bg-skin-fill font-mono text-skin-base 
-    selection:bg-skin-accent selection:bg-opacity-70 selection:text-skin-inverted;
-  }
-  section,
-  footer {
-    @apply mx-auto max-w-3xl px-4;
-  }
-  a {
-    @apply outline-2 outline-offset-1 outline-skin-fill 
-    focus-visible:no-underline focus-visible:outline-dashed;
-  }
-  svg {
-    @apply inline-block h-6 w-6 fill-skin-base group-hover:fill-skin-accent;
-  }
-  svg.icon-tabler {
-    @apply inline-block h-6 w-6 scale-125 fill-transparent 
-    stroke-current stroke-2 opacity-90 group-hover:fill-transparent 
-    sm:scale-110;
-  }
-  .prose {
-    @apply prose-headings:!mb-3 prose-headings:!text-skin-base 
-    prose-h3:italic prose-p:!text-skin-base 
-    prose-a:!text-skin-base prose-a:!decoration-dashed prose-a:underline-offset-8
-    hover:prose-a:text-skin-accent prose-blockquote:!border-l-skin-accent
-    prose-blockquote:border-opacity-50 prose-blockquote:opacity-80
-    prose-figcaption:!text-skin-base prose-figcaption:opacity-70
-    prose-strong:!text-skin-base
 
-    
-    prose-code:rounded prose-code:bg-skin-card 
-    prose-code:bg-opacity-75 prose-code:p-1 
-    prose-code:before:!content-none prose-code:after:!content-none
-    prose-ol:!text-skin-base 
-    prose-ul:overflow-x-clip prose-ul:!text-skin-base prose-li:marker:!text-skin-accent
-    prose-table:text-skin-base prose-th:border
-    prose-th:border-skin-line prose-td:border 
-    prose-td:border-skin-line prose-img:!my-2 
-    prose-img:mx-auto prose-img:border-2 
-    prose-img:border-skin-line prose-hr:!border-skin-line;
+  /* ---- prose: pixel-flavoured typography ---- */
+  .prose {
+    @apply prose-headings:!font-pixel-heading prose-headings:!font-normal
+      prose-headings:!leading-snug prose-headings:!tracking-wide
+      prose-h1:!text-2xl prose-h2:!text-xl prose-h3:!text-base prose-h4:!text-sm
+      prose-p:!text-lg prose-p:!leading-relaxed
+      prose-a:!text-pixel-accent prose-a:!no-underline prose-a:!decoration-dashed
+      hover:prose-a:!text-pixel-accent-hover
+      prose-blockquote:!border-l-4 prose-blockquote:!border-l-pixel-text
+      prose-blockquote:!border-opacity-100 prose-blockquote:!bg-pixel-surface
+      prose-blockquote:!px-4 prose-blockquote:!py-1
+      prose-blockquote:!font-pixel-body prose-blockquote:!not-italic prose-blockquote:!shadow-pixel
+      prose-figcaption:!text-pixel-text-soft
+      prose-strong:!text-pixel-text prose-ol:!text-pixel-text
+      prose-ul:!text-pixel-text
+      prose-li:marker:!text-pixel-accent prose-img:!mx-auto prose-img:!my-6
+      prose-img:!border-2 prose-img:!border-pixel-border
+      prose-img:!shadow-pixel prose-hr:!border-pixel-border;
+  }
+  html.dark .prose {
+    @apply prose-headings:!text-pixel-text-dark
+      prose-a:!text-pixel-accent-dark hover:prose-a:!text-pixel-accent-hover-dark
+      prose-blockquote:!border-l-pixel-text-dark
+      prose-blockquote:!bg-pixel-surface-dark
+      prose-figcaption:!text-pixel-text-soft-dark
+      prose-strong:!text-pixel-text-dark
+      prose-img:!border-pixel-border-dark
+      prose-hr:!border-pixel-border-dark;
   }
   .prose a {
-    @apply break-words hover:!text-skin-accent;
-  }
-  .prose thead th:first-child,
-  tbody td:first-child,
-  tfoot td:first-child {
-    padding-left: 0.5714286em;
+    @apply break-words;
   }
   .prose h2#table-of-contents {
     @apply mb-2;
   }
   .prose details {
-    @apply inline-block cursor-pointer select-none text-skin-base;
+    @apply inline-block cursor-pointer select-none;
   }
   .prose summary {
     @apply focus-outline;
@@ -90,36 +227,74 @@
     @apply hidden;
   }
 
-  /* ===== scrollbar ===== */
+  /* inline code */
+  .prose code {
+    @apply !border-2 !border-pixel-border !bg-pixel-surface !p-0.5 !font-pixel-body
+      !text-base !shadow-pixel-sm before:!content-none after:!content-none;
+  }
+  html.dark .prose code {
+    @apply !border-pixel-border-dark !bg-pixel-surface-dark;
+  }
+
+  /* code blocks: fixed dark slab regardless of theme (NES console look) */
+  .prose pre {
+    @apply !my-8 !border-2 !border-pixel-border !bg-pixel-bg-dark !p-4
+      !font-pixel-body !text-lg !leading-relaxed !text-pixel-text-dark !shadow-pixel;
+  }
+  .prose pre code {
+    @apply !border-0 !bg-transparent !p-0 !text-pixel-text-dark !shadow-none;
+  }
+
+  /* tables */
+  .prose table {
+    @apply !border-pixel-border !text-pixel-text;
+  }
+  html.dark .prose table {
+    @apply !border-pixel-border-dark !text-pixel-text-dark;
+  }
+  .prose th {
+    @apply !border-2 !border-pixel-border !bg-pixel-surface-muted;
+  }
+  html.dark .prose th {
+    @apply !border-pixel-border-dark !bg-pixel-surface-muted-dark;
+  }
+  .prose td {
+    @apply !border-2 !border-pixel-border;
+  }
+  html.dark .prose td {
+    @apply !border-pixel-border-dark;
+  }
+
+  /* ---- scrollbar ---- */
   html {
     overflow-y: scroll;
   }
-
-  /* width */
   ::-webkit-scrollbar {
     @apply w-3;
   }
-
-  /* Track */
   ::-webkit-scrollbar-track {
-    @apply bg-skin-fill;
+    @apply bg-pixel-bg;
   }
-
-  /* Handle */
+  html.dark ::-webkit-scrollbar-track {
+    @apply bg-pixel-bg-dark;
+  }
   ::-webkit-scrollbar-thumb {
-    @apply bg-skin-card;
+    @apply border-2 border-pixel-border bg-pixel-surface-muted;
   }
-
-  /* Handle on hover */
+  html.dark ::-webkit-scrollbar-thumb {
+    @apply border-pixel-border-dark bg-pixel-surface-muted-dark;
+  }
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-skin-card-muted;
+    @apply bg-pixel-accent;
+  }
+  html.dark ::-webkit-scrollbar-thumb:hover {
+    @apply bg-pixel-accent-dark;
   }
 
   code,
   blockquote {
     word-wrap: break-word;
   }
-
   pre > code {
     white-space: pre;
   }
@@ -130,6 +305,35 @@
     @apply hidden;
   }
   .focus-outline {
-    @apply outline-2 outline-offset-1 outline-skin-fill focus-visible:no-underline focus-visible:outline-dashed;
+    @apply focus-visible:outline-dashed focus-visible:outline-2 focus-visible:outline-offset-2
+      focus-visible:outline-pixel-accent;
+  }
+  html.dark .focus-outline {
+    @apply focus-visible:outline-pixel-accent-dark;
+  }
+  /* decorative pixel block shown before card titles (blinks on card hover) */
+  .card-pixel {
+    @apply mr-2 inline-block h-2.5 w-2.5 bg-pixel-accent align-middle;
+  }
+  html.dark .card-pixel {
+    @apply bg-pixel-accent-dark;
+  }
+}
+
+/* ==========================================================================
+   Decorative pixel animations are defined as Tailwind theme tokens
+   (tailwind.config.ts → animation/keyframes), so variants like
+   hover:animate-pixel-jitter work out of the box.
+   Reduced-motion handling:
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

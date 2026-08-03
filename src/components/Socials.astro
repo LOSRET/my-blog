@@ -1,4 +1,5 @@
 ---
+// Retro pixel social icons: 44x44px bordered pixel buttons with brand initials.
 import { SOCIALS } from "@config";
 import LinkButton from "./LinkButton.astro";
 import socialIcons from "@assets/socialIcons";
@@ -27,9 +28,16 @@ const { centered = false } = Astro.props;
 
 <style>
   .social-icons {
-    @apply flex-wrap justify-center gap-1;
+    @apply flex-wrap justify-center gap-2;
   }
   .link-button {
-    @apply p-2 hover:rotate-6 sm:p-1;
+    @apply inline-flex h-11 w-11 items-center justify-center border-2 border-pixel-border
+      bg-pixel-surface p-2 shadow-pixel-sm
+      hover:border-pixel-accent hover:bg-pixel-surface-muted
+      active:translate-x-0.5 active:translate-y-0.5 active:shadow-none;
+  }
+  html.dark .link-button {
+    @apply border-pixel-border-dark bg-pixel-surface-dark
+      hover:border-pixel-accent-dark hover:bg-pixel-surface-muted-dark;
   }
 </style>

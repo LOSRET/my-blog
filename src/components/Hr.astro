@@ -1,4 +1,5 @@
 ---
+// Retro pixel divider: a row of 8px blocks replaces the plain <hr>.
 export interface Props {
   noPadding?: boolean;
   ariaHidden?: boolean;
@@ -8,5 +9,27 @@ const { noPadding = false, ariaHidden = true } = Astro.props;
 ---
 
 <div class={`max-w-3xl mx-auto ${noPadding ? "px-0" : "px-4"}`}>
-  <hr class="border-skin-line" aria-hidden={ariaHidden} />
+  <div class="pixel-hr" role="separator" aria-hidden={ariaHidden}></div>
 </div>
+
+<style>
+  .pixel-hr {
+    height: 8px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      theme("colors.pixel.border") 0,
+      theme("colors.pixel.border") 8px,
+      transparent 8px,
+      transparent 16px
+    );
+  }
+  html.dark .pixel-hr {
+    background-image: repeating-linear-gradient(
+      90deg,
+      theme("colors.pixel.border-dark") 0,
+      theme("colors.pixel.border-dark") 8px,
+      transparent 8px,
+      transparent 16px
+    );
+  }
+</style>

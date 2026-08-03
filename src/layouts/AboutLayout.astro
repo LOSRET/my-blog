@@ -1,4 +1,5 @@
 ---
+// About page layout: pixel-styled title over the prose slot.
 import { SITE } from "@config";
 import Breadcrumbs from "@components/Breadcrumbs.astro";
 import Footer from "@components/Footer.astro";
@@ -20,7 +21,11 @@ const { frontmatter } = Astro.props;
   <Breadcrumbs />
   <main id="main-content">
     <section id="about" class="prose mb-28 max-w-3xl prose-img:border-0">
-      <h1 class="text-2xl tracking-wider sm:text-3xl">{frontmatter.title}</h1>
+      <h1
+        class="font-pixel-heading text-lg tracking-wider text-pixel-accent sm:text-xl"
+      >
+        {frontmatter.title}
+      </h1>
       <slot />
     </section>
   </main>

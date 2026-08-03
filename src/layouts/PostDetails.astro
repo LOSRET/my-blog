@@ -1,4 +1,6 @@
 ---
+// Retro pixel post details: pixel back button, title, NES-flavoured prose,
+// pixel progress bar, tags, back-to-top.
 import Layout from "@layouts/Layout.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
@@ -8,6 +10,7 @@ import type { CollectionEntry } from "astro:content";
 import { slugifyStr } from "@utils/slugify";
 import ShareLinks from "@components/ShareLinks.astro";
 import { SITE } from "@config";
+import { pixelIcons } from "@assets/pixelIcons";
 
 export interface Props {
   post: CollectionEntry<"blog">;
@@ -49,19 +52,13 @@ const layoutProps = {
 <Layout {...layoutProps}>
   <Header />
 
-  <!-- <div class="progress-container fixed top-0 z-10 h-1 w-full bg-skin-fill">
-    <div class="progress-bar h-1 w-0 bg-skin-accent" id="myBar"></div>
-  </div> -->
-
   <div class="mx-auto flex w-full max-w-3xl justify-start px-2">
     <button
-      class="focus-outline mb-2 mt-8 flex hover:opacity-75"
+      class="nes-btn focus-outline mb-2 mt-8"
       onclick="(() => (history.length === 1) ? window.location = '/' : history.back())()"
     >
-      <svg xmlns="http://www.w3.org/2000/svg"
-        ><path
-          d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z"
-        ></path>
+      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <Fragment set:html={pixelIcons["chevron-left"]} />
       </svg><span>Go back</span>
     </button>
   </div>
@@ -84,14 +81,9 @@ const layoutProps = {
     <div
       class="flex flex-col-reverse items-center justify-between gap-6 sm:flex-row-reverse sm:items-end sm:gap-4"
     >
-      <button
-        id="back-to-top"
-        class="focus-outline whitespace-nowrap py-1 hover:opacity-75"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="rotate-90">
-          <path
-            d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z"
-          ></path>
+      <button id="back-to-top" class="nes-btn focus-outline whitespace-nowrap">
+        <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <Fragment set:html={pixelIcons["arrow-up"]} />
         </svg>
         <span>Back to Top</span>
       </button>
@@ -107,34 +99,39 @@ const layoutProps = {
     @apply mx-auto w-full max-w-3xl px-4 pb-12;
   }
   .post-title {
-    @apply text-2xl font-semibold text-skin-accent;
+    @apply mt-8 font-pixel-heading text-lg text-pixel-accent sm:text-xl;
+  }
+  html.dark .post-title {
+    @apply text-pixel-accent-dark;
+  }
+  .post-title {
+    text-shadow: 3px 3px 0 var(--pixel-shadow);
   }
 </style>
 
 <script is:inline>
-  /** Create a progress indicator
-   *  at the top */
+  /** Create a pixel reading progress indicator at the top */
   function createProgressBar() {
     // Create the main container div
     const progressContainer = document.createElement("div");
     progressContainer.className =
-      "progress-container fixed top-0 z-10 h-1 w-full bg-skin-fill";
+      "progress-container fixed left-0 top-0 z-10 h-2 w-full border-b-2 border-pixel-border bg-pixel-bg dark:border-pixel-border-dark dark:bg-pixel-bg-dark";
 
     // Create the progress bar div
     const progressBar = document.createElement("div");
-    progressBar.className = "progress-bar h-1 w-0 bg-skin-accent";
+    progressBar.className =
+      "progress-bar h-full w-0 bg-pixel-accent dark:bg-pixel-accent-dark";
     progressBar.id = "myBar";
 
     // Append the progress bar to the progress container
     progressContainer.appendChild(progressBar);
 
-    // Append the progress container to the document body or any other desired parent element
+    // Append the progress container to the document body
     document.body.appendChild(progressContainer);
   }
   createProgressBar();
 
-  /** Update the progress bar
-   *  when user scrolls */
+  /** Update the progress bar when user scrolls */
   function updateScrollProgress() {
     const winScroll =
       document.body.scrollTop || document.documentElement.scrollTop;
@@ -159,7 +156,8 @@ const layoutProps = {
       heading.classList.add("group");
       let link = document.createElement("a");
       link.innerText = "#";
-      link.className = "heading-link hidden group-hover:inline-block ml-2";
+      link.className =
+        "heading-link ml-2 hidden font-pixel-heading text-sm text-pixel-accent group-hover:inline-block hover:text-pixel-accent-hover dark:text-pixel-accent-dark dark:hover:text-pixel-accent-hover-dark";
       link.href = "#" + heading.id;
       link.ariaHidden = "true";
       heading.appendChild(link);
@@ -179,7 +177,7 @@ const layoutProps = {
 
       let copyButton = document.createElement("button");
       copyButton.className =
-        "copy-code absolute right-3 -top-3 rounded bg-skin-card px-2 py-1 text-xs leading-4 text-skin-base font-medium";
+        "copy-code absolute -top-3 right-3 border-2 border-pixel-border bg-pixel-surface px-2.5 py-2 font-pixel-heading text-sm text-pixel-text sm:py-1 dark:border-pixel-border-dark dark:bg-pixel-surface-dark dark:text-pixel-text-dark";
       copyButton.innerHTML = copyButtonLabel;
       codeBlock.setAttribute("tabindex", "0");
       codeBlock.appendChild(copyButton);

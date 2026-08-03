@@ -24,9 +24,18 @@ function setPreference() {
 }
 
 function reflectPreference() {
-  document.firstElementChild.setAttribute("data-theme", themeValue);
+  const root = document.firstElementChild;
+
+  // Tailwind darkMode: 'class' — toggle the .dark class for pixel dark palette
+  root.classList.toggle("dark", themeValue === "dark");
+
+  // keep data-theme attribute for CSS selectors & a11y value
+  root.setAttribute("data-theme", themeValue);
 
   document.querySelector("#theme-btn")?.setAttribute("aria-label", themeValue);
+  document
+    .querySelector("#theme-btn")
+    ?.setAttribute("aria-pressed", themeValue === "dark" ? "true" : "false");
 
   // Get a reference to the body element
   const body = document.body;

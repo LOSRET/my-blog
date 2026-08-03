@@ -1,9 +1,13 @@
 ---
+// Retro pixel 404: blinking pixel digits + NES button back home.
 import { SITE } from "@config";
 import Layout from "@layouts/Layout.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 import LinkButton from "@components/LinkButton.astro";
+import { pixelIcons } from "@assets/pixelIcons";
+
+const fourDigits = [4, 0, 4] as const;
 ---
 
 <Layout title={`404 Not Found | ${SITE.title}`}>
@@ -11,14 +15,28 @@ import LinkButton from "@components/LinkButton.astro";
 
   <main id="main-content">
     <div class="not-found-wrapper">
-      <h1 aria-label="404 Not Found">404</h1>
-      <span aria-hidden="true">¯\_(ツ)_/¯</span>
+      <h1 aria-label="404 Not Found" class="pixel-404">
+        <span class="sr-only">404 Not Found</span>
+        <span aria-hidden="true" class="digit-404">4</span>
+        <span aria-hidden="true" class="digit-404 animate-pixel-blink">0</span>
+        <span aria-hidden="true" class="digit-404">4</span>
+      </h1>
+      <div class="pixel-row" aria-hidden="true">
+        {
+          fourDigits.map((_, i) => (
+            <span
+              class="pixel-row-block"
+              style={{ "--blink-delay": `${i * 0.2}s` }}
+            />
+          ))
+        }
+      </div>
       <p>Page Not Found</p>
-      <LinkButton
-        href="/"
-        className="my-6 text-lg underline decoration-dashed underline-offset-8"
-      >
-        Go back home
+      <LinkButton href="/" className="nes-btn is-primary my-6">
+        <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <Fragment set:html={pixelIcons.home} />
+        </svg>
+        <span>Go back home</span>
       </LinkButton>
     </div>
   </main>
@@ -33,10 +51,37 @@ import LinkButton from "@components/LinkButton.astro";
   .not-found-wrapper {
     @apply mb-14 flex flex-col items-center justify-center;
   }
-  .not-found-wrapper h1 {
-    @apply text-9xl font-bold text-skin-accent;
+  .pixel-404 {
+    @apply flex font-pixel-heading text-6xl text-pixel-accent sm:text-8xl;
+  }
+  html.dark .pixel-404 {
+    @apply text-pixel-accent-dark;
+  }
+  .pixel-404 {
+    text-shadow: 4px 4px 0 var(--pixel-shadow);
+  }
+  .digit-404 {
+    @apply inline-block;
+  }
+  /* decorative pixel blocks row with staggered blink */
+  .pixel-row {
+    @apply mt-4 flex gap-2;
+  }
+  .pixel-row-block {
+    @apply h-3 w-3 bg-pixel-accent;
+    animation: pixel-blink 1.2s steps(1) infinite;
+    animation-delay: var(--blink-delay, 0s);
+  }
+  html.dark .pixel-row-block {
+    @apply bg-pixel-accent-dark;
   }
   .not-found-wrapper p {
-    @apply mt-4 text-2xl sm:text-3xl;
+    @apply mt-4 font-pixel-heading text-lg text-pixel-text sm:text-xl;
+  }
+  html.dark .not-found-wrapper p {
+    @apply text-pixel-text-dark;
+  }
+  .not-found-wrapper .nes-btn svg {
+    @apply mr-1 inline-block h-5 w-5 fill-pixel-bg-dark;
   }
 </style>

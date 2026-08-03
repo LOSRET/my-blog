@@ -1,4 +1,7 @@
 ---
+// Retro pixel breadcrumbs with pixel chevron separators.
+import { pixelIcons } from "@assets/pixelIcons";
+
 // Remove current url path and remove trailing slash if exists
 const currentUrlPath = Astro.url.pathname.replace(/\/+$/, "");
 
@@ -28,14 +31,18 @@ breadcrumbList[0] === "tags" &&
   <ul>
     <li>
       <a href="/">Home</a>
-      <span aria-hidden="true">&raquo;</span>
+      <span class="crumb-sep" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <Fragment set:html={pixelIcons["chevron-right"]} />
+        </svg>
+      </span>
     </li>
     {
       breadcrumbList.map((breadcrumb, index) =>
         index + 1 === breadcrumbList.length ? (
           <li>
             <span
-              class={`${index > 0 ? "lowercase" : "capitalize"}`}
+              class={`${index > 0 ? "lowercase" : "capitalize"} crumb-current`}
               aria-current="page"
             >
               {/* make the last part lowercase in Home > Tags > some-tag */}
@@ -45,7 +52,11 @@ breadcrumbList[0] === "tags" &&
         ) : (
           <li>
             <a href={`/${breadcrumb}/`}>{breadcrumb}</a>
-            <span aria-hidden="true">&raquo;</span>
+            <span class="crumb-sep" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <Fragment set:html={pixelIcons["chevron-right"]} />
+              </svg>
+            </span>
           </li>
         )
       )
@@ -55,16 +66,28 @@ breadcrumbList[0] === "tags" &&
 
 <style>
   .breadcrumb {
-    @apply mx-auto mb-1 mt-8 w-full max-w-3xl px-4;
+    @apply mx-auto mb-2 mt-8 w-full max-w-3xl px-4 font-pixel-body text-lg;
   }
   .breadcrumb ul li {
     @apply inline;
   }
   .breadcrumb ul li a {
-    @apply capitalize opacity-70;
+    @apply capitalize text-pixel-text-soft hover:text-pixel-accent;
   }
-  .breadcrumb ul li span {
-    @apply opacity-70;
+  html.dark .breadcrumb ul li a {
+    @apply text-pixel-text-soft-dark hover:text-pixel-accent-dark;
+  }
+  .breadcrumb ul li .crumb-current {
+    @apply text-pixel-text;
+  }
+  html.dark .breadcrumb ul li .crumb-current {
+    @apply text-pixel-text-dark;
+  }
+  .crumb-sep svg {
+    @apply h-4 w-4 fill-pixel-text-soft;
+  }
+  html.dark .crumb-sep svg {
+    @apply fill-pixel-text-soft-dark;
   }
   .breadcrumb ul li:not(:last-child) a {
     @apply hover:opacity-100;

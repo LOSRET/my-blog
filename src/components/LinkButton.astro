@@ -1,4 +1,6 @@
 ---
+// Pixel link button wrapper: renders <a> or an aria-disabled <span>.
+// Pass NES.css classes (e.g. "nes-btn is-primary") via className.
 export interface Props {
   href: string;
   className?: string;
@@ -13,7 +15,7 @@ const { href, className, ariaLabel, title, disabled = false } = Astro.props;
 {
   disabled ? (
     <span
-      class={`group inline-block ${className}`}
+      class={`group inline-block ${className}${disabled ? " is-disabled" : ""}`}
       aria-label={ariaLabel}
       title={title}
       aria-disabled={disabled}
@@ -23,7 +25,7 @@ const { href, className, ariaLabel, title, disabled = false } = Astro.props;
   ) : (
     <a
       {href}
-      class={`group inline-block hover:text-skin-accent ${className}`}
+      class={`group inline-block hover:text-pixel-accent ${className}`}
       aria-label={ariaLabel}
       title={title}
     >

@@ -1,5 +1,8 @@
 ---
 import { LOCALE, SITE } from "@config";
+// NES.css v2.3.0 (npm) — core build: reboot + buttons/containers/inputs/badges.
+// Imported before base.css so Tailwind layers + our overrides come last.
+import "nes.css/css/nes-core.min.css";
 import "@styles/base.css";
 import { ViewTransitions } from "astro:transitions";
 
@@ -83,11 +86,11 @@ const socialImageURL = new URL(
     <meta property="twitter:description" content={description} />
     <meta property="twitter:image" content={socialImageURL} />
 
-    <!-- Google Font -->
+    <!-- Google Font: pixel typefaces (font-display: swap included in served CSS) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
       rel="stylesheet"
     />
 

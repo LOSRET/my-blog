@@ -1,4 +1,5 @@
 ---
+// Retro pixel homepage: hero with pixel stars, featured & recent post cards.
 import { getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Header from "@components/Header.astro";
@@ -9,6 +10,7 @@ import Card from "@components/Card";
 import Socials from "@components/Socials.astro";
 import getSortedPosts from "@utils/getSortedPosts";
 import { SOCIALS } from "@config";
+import { pixelIcons } from "@assets/pixelIcons";
 
 const posts = await getCollection("blog");
 
@@ -23,20 +25,23 @@ const socialCount = SOCIALS.filter(social => social.active).length;
   <Header />
   <main id="main-content">
     <section id="hero">
+      <div class="hero-stars" aria-hidden="true">
+        <svg class="hero-star"><Fragment set:html={pixelIcons.star} /></svg>
+        <svg class="hero-star animate-pixel-blink">
+          <Fragment set:html={pixelIcons.star} />
+        </svg>
+        <svg class="hero-star"><Fragment set:html={pixelIcons.star} /></svg>
+      </div>
       <h1>Mingalaba</h1>
       <a
         target="_blank"
         href="/rss.xml"
-        class="rss-link"
+        class="nes-btn rss-btn"
         aria-label="rss feed"
         title="RSS Feed"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" class="rss-icon"
-          ><path
-            d="M19 20.001C19 11.729 12.271 5 4 5v2c7.168 0 13 5.832 13 13.001h2z"
-          ></path><path
-            d="M12 20.001h2C14 14.486 9.514 10 4 10v2c4.411 0 8 3.589 8 8.001z"
-          ></path><circle cx="6" cy="18" r="2"></circle>
+        <svg xmlns="http://www.w3.org/2000/svg" class="rss-icon">
+          <Fragment set:html={pixelIcons.rss} />
         </svg>
         <span class="sr-only">RSS Feed</span>
       </a>
@@ -50,7 +55,7 @@ const socialCount = SOCIALS.filter(social => social.active).length;
       <p>
         Read the blog posts or check
         <LinkButton
-          className="underline decoration-dashed underline-offset-4 hover:text-skin-accent"
+          className="underline decoration-dashed underline-offset-4 hover:text-pixel-accent"
           href="https://github.com/satnaing/astro-paper#readme"
         >
           README
@@ -73,7 +78,10 @@ const socialCount = SOCIALS.filter(social => social.active).length;
       featuredPosts.length > 0 && (
         <>
           <section id="featured">
-            <h2>Featured</h2>
+            <h2>
+              <span class="card-pixel" aria-hidden="true" />
+              Featured
+            </h2>
             <ul>
               {featuredPosts.map(({ data, slug }) => (
                 <Card
@@ -92,7 +100,10 @@ const socialCount = SOCIALS.filter(social => social.active).length;
     {
       recentPosts.length > 0 && (
         <section id="recent-posts">
-          <h2>Recent Posts</h2>
+          <h2>
+            <span class="card-pixel" aria-hidden="true" />
+            Recent Posts
+          </h2>
           <ul>
             {recentPosts.map(
               ({ data, slug }, index) =>
@@ -110,12 +121,10 @@ const socialCount = SOCIALS.filter(social => social.active).length;
     }
 
     <div class="all-posts-btn-wrapper">
-      <LinkButton href="/posts/">
+      <LinkButton href="/posts/" className="nes-btn is-primary all-posts-btn">
         All Posts
-        <svg xmlns="http://www.w3.org/2000/svg"
-          ><path
-            d="m11.293 17.293 1.414 1.414L19.414 12l-6.707-6.707-1.414 1.414L15.586 11H6v2h9.586z"
-          ></path>
+        <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <Fragment set:html={pixelIcons["arrow-right"]} />
         </svg>
       </LinkButton>
     </div>
@@ -129,23 +138,48 @@ const socialCount = SOCIALS.filter(social => social.active).length;
   #hero {
     @apply pb-6 pt-8;
   }
-  #hero h1 {
-    @apply my-4 inline-block text-3xl font-bold sm:my-8 sm:text-5xl;
+  .hero-stars {
+    @apply flex justify-center gap-4;
   }
-  #hero .rss-link {
-    @apply mb-6;
+  .hero-star {
+    @apply h-5 w-5 fill-pixel-accent;
+  }
+  html.dark .hero-star {
+    @apply fill-pixel-accent-dark;
+  }
+  #hero h1 {
+    @apply my-6 text-center font-pixel-heading text-xl text-pixel-text sm:my-8 sm:text-3xl;
+  }
+  html.dark #hero h1 {
+    @apply text-pixel-text-dark;
+  }
+  /* hard stepped text shadow for the pixel look */
+  #hero h1 {
+    text-shadow: 4px 4px 0 var(--pixel-shadow);
+  }
+  #hero .rss-btn {
+    @apply mb-6 flex w-fit items-center justify-center gap-1;
   }
   #hero .rss-icon {
-    @apply mb-2 h-6 w-6 scale-110 fill-skin-accent sm:mb-3 sm:scale-125;
+    @apply h-5 w-5 fill-pixel-text;
+  }
+  html.dark #hero .rss-icon {
+    @apply fill-pixel-bg-dark;
   }
   #hero p {
-    @apply my-2;
+    @apply my-2 text-xl text-pixel-text;
+  }
+  html.dark #hero p {
+    @apply text-pixel-text-dark;
   }
   .social-wrapper {
     @apply mt-4 flex flex-col sm:flex-row sm:items-center;
   }
   .social-links {
-    @apply mb-1 mr-2 whitespace-nowrap sm:mb-0;
+    @apply mb-1 mr-2 whitespace-nowrap font-pixel-heading text-sm text-pixel-text-soft sm:mb-0;
+  }
+  html.dark .social-links {
+    @apply text-pixel-text-soft-dark;
   }
 
   /* ===== Featured & Recent Posts Sections ===== */
@@ -155,9 +189,19 @@ const socialCount = SOCIALS.filter(social => social.active).length;
   }
   #featured h2,
   #recent-posts h2 {
-    @apply text-2xl font-semibold tracking-wide;
+    @apply font-pixel-heading text-base text-pixel-text;
+  }
+  html.dark #featured h2,
+  html.dark #recent-posts h2 {
+    @apply text-pixel-text-dark;
   }
   .all-posts-btn-wrapper {
     @apply my-8 text-center;
+  }
+  .all-posts-btn svg {
+    @apply ml-2 inline-block h-5 w-5 fill-pixel-bg-dark;
+  }
+  html.dark .all-posts-btn svg {
+    @apply fill-pixel-bg-dark;
   }
 </style>
